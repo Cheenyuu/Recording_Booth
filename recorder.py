@@ -11,12 +11,12 @@ from tkinter import ttk
 freq = 44100
 
 recording = []
+
+
 def audio_callback(indata, frames, time, status):
     recording.append(indata.copy())
 
 def voice_recording():
-
-    duration = 5
 
     global stream
     global recording_time
@@ -40,13 +40,16 @@ def stop_recording():
     print(f"[{recording_time}] recording completed! saving...")
     
     stream.close()
-
+    
     audio_data = np.concatenate(recording, axis = 0)
     
-    wv.write(f"recording-{recording_time}.wav", recording, freq, sampwidth = 2)
+    wv.write(f"recording-{recording_time}.wav", audio_data, freq, sampwidth = 2)
     return audio_data
 
 
+
+
+#GUI
 root = tk.Tk()
 root.title("Recording Booth")
 root.geometry("300x150")
