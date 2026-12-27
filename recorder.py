@@ -11,7 +11,7 @@ from tkinter import ttk
 freq = 44100
 
 recording = []
-
+pause = False
 
 def audio_callback(indata, frames, time, status):
     recording.append(indata.copy())
@@ -20,48 +20,55 @@ def voice_recording():
 
     global stream
     global recording_time
-
     recording_time = f"{datetime.now().day}-{datetime.now().month}-{datetime.now().year} {datetime.now().hour}-{datetime.now().minute}-{datetime.now().second}"
-
-    recording.clear()
 
     stream = sd.InputStream(
         samplerate = freq,
         channels = 1,
         callback = audio_callback
     )
-
-    print("recording...")
+    if pause:
+        print("resuming recording...")
+    else:
+        print("recording...")
     stream.start()
 
-def stop_recording():
+def pause_recording():
+    print("pausing...")
+    pause = True
     stream.stop()
+    stream.close()
 
+def stop_recording():
+    stream.stop() 
+    stream.close()
+        
     print(f"[{recording_time}] recording completed! saving...")
     
-    stream.close()
-    
     audio_data = np.concatenate(recording, axis = 0)
-    
-    wv.write(f"recording-{recording_time}.wav", audio_data, freq, sampwidth = 2)
+    recording.clear()
+    wv.write(f"recordings/recording-{recording_time}.wav", audio_data, freq, sampwidth = 2)
     return audio_data
-
-
-
 
 #GUI
 root = tk.Tk()
 root.title("Recording Booth")
 root.geometry("300x150")
 
-button = ttk.Button(
+button_start = ttk.Button(
     root, text = "Start", command = voice_recording
 )
-button2 = ttk.Button(
+
+button_pause = ttk.Button(
+    root, text = "Pause", command = pause_recording
+)
+
+button_stop = ttk.Button(
     root, text = "Stop", command = stop_recording
 )
 
-button.pack(pady = 20)
-button2.pack(pady = 20)
+button_start.pack(pady = 10)
+button_pause.pack(pady = 10)
+button_stop.pack(pady = 10)
 
 root.mainloop()
